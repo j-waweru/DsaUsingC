@@ -1,94 +1,123 @@
-#include <complex.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdnoreturn.h>
-#include <string.h>
 
 struct node {
-  int data;
-  int key;
-  struct node *next;
+    int data;
+    int key;
+    struct node *next;
 };
 
 // point to the first element
 struct node *head = NULL;
 
-struct node *current = NULL;
-
-bool isEmpty() { return head == NULL; }
+bool isEmpty() {
+    return head == NULL;
+}
 
 int length() {
+    if (head == NULL) {
+        return 0;
+    }
 
-  int length = 0;
-  if (head == NULL) {
+    int length = 1;
+    struct node *current = head->next;
 
-    return 0;
-  }
-  current = head->next;
-  while (current != head) {
-    length++;
-    current = current->next;
-  }
-  return length;
+    while (current != head) {
+        length++;
+        current = current->next;
+    }
+
+    return length;
 }
 
 void insertFirst(int key, int data) {
-  struct node *link = (struct node *)malloc(sizeof(struct node));
-  link->key = key;
-  link->data = data;
-  if (isEmpty()) {
-    head = link;
-    head->next = head;
-  } else {
+    struct node *link = (struct node *)malloc(sizeof(struct node));
 
-    link->next = head;
-    head = link;
-  }
+    if (link == NULL) {
+        return;
+    }
+
+    link->key = key;
+    link->data = data;
+
+    if (isEmpty()) {
+        head = link;
+        link->next = head;
+    } else {
+        struct node *last = head;
+
+        while (last->next != head) {
+            last = last->next;
+        }
+
+        link->next = head;
+        last->next = link;
+        head = link;
+    }
 }
 
 struct node *deleteFirst() {
-  struct node *temp = head;
+    if (isEmpty()) {
+        return NULL;
+    }
 
-  if (head->next == head) {
+    struct node *temp = head;
 
-    head = NULL;
+    if (head->next == head) {
+        head = NULL;
+        return temp;
+    }
 
-    return temp;
-  } else {
+    struct node *last = head;
+
+    while (last->next != head) {
+        last = last->next;
+    }
 
     head = head->next;
+    last->next = head;
+
     return temp;
-  }
 }
 
 void printList() {
-  struct node *ptr = head;
+    if (head == NULL) {
+        printf("List is empty");
+        return;
+    }
 
-  while (ptr->next != head && head != NULL) {
-    printf("%d, %d", ptr->key, ptr->data);
-  }
+    struct node *ptr = head;
+
+    do {
+        printf("(%d, %d) ", ptr->key, ptr->data);
+        ptr = ptr->next;
+    } while (ptr != head);
 }
 
 int main() {
-  insertFirst(1, 10);
-  insertFirst(2, 20);
-  insertFirst(3, 30);
-  insertFirst(4, 1);
-  insertFirst(5, 40);
-  insertFirst(6, 56);
+    insertFirst(1, 10);
+    insertFirst(2, 20);
+    insertFirst(3, 30);
+    insertFirst(4, 1);
+    insertFirst(5, 40);
+    insertFirst(6, 56);
 
-  printf("Original List : ");
-  printList();
+    printf("Original List : ");
+    printList();
 
-  while (!isEmpty()) {
-    struct node *temp = deleteFirst();
-    printf("\nDeleted value :");
-    printf("(% d, % d) ", temp->key, temp->data);
-  }
+    while (!isEmpty()) {
+        struct node *temp = deleteFirst();
 
-  printf("\nList after deleting all items : ");
-  printList();
+        printf("\nDeleted value : ");
+        printf("(%d, %d)", temp->key, temp->data);
 
-  return 0;
+        free(temp);
+    }
+
+    printf("\nList after deleting all items : ");
+    printList();
+
+    return 0;
 }
+

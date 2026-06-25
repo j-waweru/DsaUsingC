@@ -125,12 +125,12 @@ void reverse(struct node **head_ref) {
   struct node *prev = NULL;
   struct node *current = *head_ref;
   struct node *next;
-    while (current != NULL) {
-        next = current->next;   // save next node
-        current->next = prev;   // reverse link
-        prev = current;         // move prev forward
-        current = next;         // move current forward
-    }
+  while (current != NULL) {
+    next = current->next; // save next node
+    current->next = prev; // reverse link
+    prev = current;       // move prev forward
+    current = next;       // move current forward
+  }
   *head_ref = prev;
 }
 int main() {

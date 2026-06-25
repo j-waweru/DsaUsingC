@@ -1,15 +1,16 @@
 
+
+
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-
 #include <string.h>
 
 struct node {
-  int data;
-  int key;
-  struct node *next;
-  struct node *prev;
+    int data;
+    int key;
+    struct node *next;
+    struct node *prev;
 };
 
 // point to the first element
@@ -18,207 +19,245 @@ struct node *head = NULL;
 // point to the last element
 struct node *last = NULL;
 
-// insert node at first location
-
+// current node pointer
 struct node *current = NULL;
 
-bool isEmpty() { return head == NULL; }
+bool isEmpty() {
+    return head == NULL;
+}
 
-// returns the length of the ll
+// returns the length of the list
 int length() {
-  int length = 0;
+    int length = 0;
 
-  struct node *current;
-  for (current = head; current != NULL; current = current->next) {
-    length++;
-  }
-  return length;
+    struct node *current;
+    for (current = head; current != NULL; current = current->next) {
+        length++;
+    }
+
+    return length;
 }
 
 // display the list forward
-
 void displayForward() {
+    struct node *ptr = head;
 
-  struct node *ptr = head;
-
-  while (ptr != NULL) {
-    printf("% d, % d ", ptr->key, ptr->data);
-    ptr = ptr->next;
-  }
+    while (ptr != NULL) {
+        printf("%d, %d ", ptr->key, ptr->data);
+        ptr = ptr->next;
+    }
 }
 
 // display backward
-
 void displayBackward() {
-  struct node *ptr = last;
-  // navigate till the start of the list
-  while (ptr != NULL) {
-    // print data
-    printf("% d, % d ", ptr->key, ptr->data);
-    // move to next item
-    ptr = ptr->prev;
-  }
+    struct node *ptr = last;
+
+    while (ptr != NULL) {
+        printf("%d, %d ", ptr->key, ptr->data);
+        ptr = ptr->prev;
+    }
 }
 
+// insert node at first location
 void insertFirst(int key, int data) {
-  struct node *link = (struct node *)malloc(sizeof(struct node));
+    struct node *link = (struct node *)malloc(sizeof(struct node));
 
-  link->key = key;
+    if (link == NULL) {
+        return;
+    }
 
-  link->data = data;
+    link->key = key;
+    link->data = data;
+    link->prev = NULL;
+    link->next = NULL;
 
-  if (isEmpty()) {
-    last = link;
-  }
-
-  else {
-
-    head->prev = link;
-    link->next = head;
-    head = link;
-  }
+    if (isEmpty()) {
+        head = link;
+        last = link;
+    } else {
+        link->next = head;
+        head->prev = link;
+        head = link;
+    }
 }
 
+// insert node at last location
 void insertLast(int key, int data) {
-  struct node *link = (struct node *)malloc(sizeof(struct node));
+    struct node *link = (struct node *)malloc(sizeof(struct node));
 
-  link->key = key;
+    if (link == NULL) {
+        return;
+    }
 
-  link->data = data;
+    link->key = key;
+    link->data = data;
+    link->next = NULL;
+    link->prev = NULL;
 
-  if (isEmpty()) {
-    last = link;
-  }
-
-  else {
-
-    last->next = link;
-    link->prev = last;
-    last = link;
-  }
+    if (isEmpty()) {
+        head = link;
+        last = link;
+    } else {
+        last->next = link;
+        link->prev = last;
+        last = link;
+    }
 }
 
 struct node *deleteFirst() {
+    if (isEmpty()) {
+        return NULL;
+    }
 
-  struct node *temp = head;
+    struct node *temp = head;
 
-  if (head->next == NULL) {
-    last = NULL;
-  }
+    if (head->next == NULL) {
+        head = NULL;
+        last = NULL;
+    } else {
+        head = head->next;
+        head->prev = NULL;
+    }
 
-  else {
-
-    head->next->prev = NULL;
-  }
-
-  head = head->next;
-
-  return temp;
+    return temp;
 }
 
 struct node *deleteLast() {
+    if (isEmpty()) {
+        return NULL;
+    }
 
-  struct node *temp = last;
+    struct node *temp = last;
 
-  if (head->next == NULL) {
-    head = NULL;
-  }
+    if (head == last) {
+        head = NULL;
+        last = NULL;
+    } else {
+        last = last->prev;
+        last->next = NULL;
+    }
 
-  else {
-
-    last->prev->next = NULL;
-  }
-
-  last = last->prev;
-
-  return temp;
+    return temp;
 }
 
-struct node *delete(int key) {
-  struct node *current = head;
-  struct node *prev = NULL;
+struct node *delete (int key) {
+    struct node *current = head;
 
-  while (current->key != key) {
-    if (current->next == NULL) {
-      return NULL;
-    } else {
-      prev = current;
-      current = current->next;
+    if (isEmpty()) {
+        return NULL;
     }
-  }
 
-  if (current == head) {
-    head = head->next;
+    while (current != NULL && current->key != key) {
+        current = current->next;
+    }
 
-  } else {
+    if (current == NULL) {
+        return NULL;
+    }
 
-    current->prev->next = current->next;
-  }
-  if (current == last) {
+    if (current == head) {
+        head = current->next;
 
-    last = current->prev;
-  } else {
-    current->next->prev = current->prev;
-  }
-  return current;
+        if (head != NULL) {
+            head->prev = NULL;
+        }
+    } else {
+        current->prev->next = current->next;
+    }
+
+    if (current == last) {
+        last = current->prev;
+
+        if (last != NULL) {
+            last->next = NULL;
+        }
+    } else {
+        current->next->prev = current->prev;
+    }
+
+    return current;
 }
 
 bool insertAfter(int key, int newKey, int data) {
-  // start from the first link
-  struct node *current = head;
-  // if list is empty
-  if (head == NULL) {
-    return false;
-  }
-  // navigate through list
-  while (current->key != key) {
-    // if it is last node
-    if (current->next == NULL) {
-      return false;
-    } else {
-      // move to next link
-      current = current->next;
+    struct node *current = head;
+
+    if (head == NULL) {
+        return false;
     }
-  }
-  // create a link
-  struct node *newLink = (struct node *)malloc(sizeof(struct node));
-  newLink->key = key;
-  newLink->data = data;
-  if (current == last) {
-    newLink->next = NULL;
-    last = newLink;
-  } else {
-    newLink->next = current->next;
-    current->next->prev = newLink;
-  }
-  newLink->prev = current;
-  current->next = newLink;
-  return true;
+
+    while (current != NULL && current->key != key) {
+        current = current->next;
+    }
+
+    if (current == NULL) {
+        return false;
+    }
+
+    struct node *newLink = (struct node *)malloc(sizeof(struct node));
+
+    if (newLink == NULL) {
+        return false;
+    }
+
+    newLink->key = newKey;
+    newLink->data = data;
+
+    if (current == last) {
+        newLink->next = NULL;
+        newLink->prev = current;
+        current->next = newLink;
+        last = newLink;
+    } else {
+        newLink->next = current->next;
+        newLink->prev = current;
+        current->next->prev = newLink;
+        current->next = newLink;
+    }
+
+    return true;
 }
 
 int main() {
-  insertFirst(1, 10);
-  insertFirst(2, 20);
-  insertFirst(3, 30);
-  insertFirst(4, 1);
-  insertFirst(5, 40);
-  insertFirst(6, 56);
-  printf("\nList(First to Last) : ");
-  displayForward();
-  printf("\n");
-  printf("\nList(Last to first) : ");
-  displayBackward();
-  printf("\nList, after deleting first record : ");
-  deleteFirst();
-  displayForward();
-  printf("\nList, after deleting last record : ");
-  deleteLast();
-  displayForward();
-  printf("\nList, insert after key(4) : ");
-  insertAfter(4, 7, 13);
-  displayForward();
-  printf("\nList, after delete key(4) : ");
-  delete(4);
-  displayForward();
-  return 0;
+    insertFirst(1, 10);
+    insertFirst(2, 20);
+    insertFirst(3, 30);
+    insertFirst(4, 1);
+    insertFirst(5, 40);
+    insertFirst(6, 56);
+
+    printf("\nList(First to Last) : ");
+    displayForward();
+
+    printf("\n");
+
+    printf("\nList(Last to First) : ");
+    displayBackward();
+
+    printf("\n");
+
+    printf("\nList, after deleting first record : ");
+    deleteFirst();
+    displayForward();
+
+    printf("\n");
+
+    printf("\nList, after deleting last record : ");
+    deleteLast();
+    displayForward();
+
+    printf("\n");
+
+    printf("\nList, insert after key(4) : ");
+    insertAfter(4, 7, 13);
+    displayForward();
+
+    printf("\n");
+
+    printf("\nList, after delete key(4) : ");
+    delete(4);
+    displayForward();
+
+    printf("\n");
+
+    return 0;
 }
